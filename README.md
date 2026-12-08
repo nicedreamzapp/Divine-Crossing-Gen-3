@@ -15,15 +15,18 @@ public so people can tear it apart and tell us what is wrong with it.
 
 Every other ball vape is draw-through: you pull, and air crosses the hot balls on its way to
 your lungs. We already build a device that **blows** — the Nice Dreamz Fogger pushes vapor out
-with a fan instead of you inhaling it. This asks what happens if you point that fan at a
-flower bowl.
+with a fan instead of you inhaling it. This asks what happens if you point a fan at a flower
+bowl, and uses a far better one to do it: the kind of small, very high rpm **ducted turbo fan**
+in those handheld jet blowers. Tiny rotor, enormous airflow, and crucially real *pressure*,
+which is the thing you need to push through a packed bed.
 
 ## How the air moves
 
 ```
 air in at the base slots
       ↓
-centrifugal blower, sitting on the axis
+ducted turbo fan, on the axis
+      (small rotor, very high rpm, stator vanes behind it)
       ↓
 straight 15 mm duct, no bends
       ↓
@@ -50,7 +53,7 @@ top, the same as every other Divine Tribe setup with a 14 mm top.
 
 | Part | Status |
 |---|---|
-| Centrifugal blower | the Nice Dreamz Fogger fan, used as a pressure source |
+| Ducted turbo fan | to design — the type in the little handheld jet blowers |
 | 20 mm round coil | our existing eNail coil, wound straight onto the cup |
 | Ceramic cup | holds the rubies, air holes through its floor |
 | 2 × 18650 | Sony VTC6, the same cells we run everywhere else |
@@ -61,7 +64,7 @@ top, the same as every other Divine Tribe setup with a 14 mm top.
 
 | | |
 |---|---|
-| Body | 62 mm × 96 mm |
+| Body | 62 mm × 112 mm |
 | Duct bore | 15 mm, dead straight |
 | Ceramic cup | 19.5 mm OD — slips inside the coil's 20 mm bore |
 | Stack width | nothing is wider than the cup |
@@ -72,13 +75,21 @@ top, the same as every other Divine Tribe setup with a 14 mm top.
 The body is 62 mm because two 18650s will not fit beside a 15 mm duct in anything smaller.
 That one constraint sets the size of the whole device.
 
+## The fan
+
+Not a normal fan. This is modelled as an **EDF-style ducted turbo fan**: a spinner, an 11-blade
+rotor with real twist (steeper pitch at the root, flatter at the tip), and **7 stator vanes**
+behind it to straighten the swirl out of the flow. Blade and vane counts are deliberately
+unequal — matching counts resonate. The motor can sits inside the stator, held in the airstream
+by the vanes, which is how these are actually built.
+
 ## The two things a drawing cannot settle
 
-1. **Back pressure.** A fan makes very little pressure. Even with a straight fat duct it still
-   has to cross the ruby bed, then packed flower, then whatever glass is on top. This is why the
-   drawing shows a centrifugal blower and a shallow bed rather than a deep 300-ball pack. The
-   honest answer is you measure it on a bench: pack a bowl, put the glass on, see if it still
-   moves air.
+1. **Back pressure.** Even with a straight fat duct, the fan has to cross the ruby bed, then
+   packed flower, then whatever glass is on top. An ordinary axial fan stalls against that, which
+   is exactly why this uses a high-rpm ducted fan and a shallow bed rather than a deep 300-ball
+   pack. The honest answer is you measure it on a bench: pack a bowl, put the glass on, see if it
+   still moves air.
 2. **Heat budget.** A ball bed of this type wants roughly 500–550 °F with a soak of several
    minutes. That is a lot of thermal mass. It may want to run off a Pico Plus rather than
    internal cells.

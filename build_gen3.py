@@ -4,7 +4,7 @@ DC Gen 3 concept - "pushed air" dry herb + concentrate pocket rig.
 v4 (Matt, 12/8): water piece removed entirely, and the parts modelled properly
 instead of as stand-in cylinders:
   - real wound coil: 6 turns of 2.4mm wire on a 20mm bore, with two leads
-  - real centrifugal impeller: hub, backward-swept blades, shroud with an inlet eye
+  - EDF style ducted turbo fan: spinner, 11 twisted blades, 7 stator vanes, motor can
   - proper 14mm MALE joint with a ground-glass taper and a bead
   - chamfered body with a knurled grip band, USB-C port and a fire button
   - herb bowl with a rim lip and a threaded collar
@@ -27,15 +27,23 @@ import cadquery as cq
 OUT = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------- dimensions
-BODY_D, BODY_H, WALL = 62.0, 96.0, 2.5
-FAN_D, FAN_H, FAN_Z = 34.0, 13.0, 4.0
+BODY_D, BODY_H, WALL = 62.0, 112.0, 2.5
+# EDF-style ducted turbo fan, like the little handheld jet blowers.
+# small rotor, very high rpm, stator vanes behind it to straighten the swirl.
+FAN_OD, FAN_BORE, FAN_Z = 30.0, 26.0, 4.0
+FAN_HUB_R, FAN_TIP_R = 5.0, 12.6
+ROTOR_N, STATOR_N = 11, 7          # unequal on purpose, equal counts resonate
+SPINNER_H, ROTOR_H, STATOR_H = 5.0, 9.0, 14.0
+MOTOR_D, MOTOR_H = 13.0, 14.0   # concentric with the stator
+TAIL_H = 5.0
+FAN_H = SPINNER_H + ROTOR_H + STATOR_H + TAIL_H
 DUCT_OD, DUCT_ID = 17.0, 15.0
-DUCT_Z0, DUCT_Z1 = 27.0, 98.0
-CONE_Z0, CONE_Z1 = 17.0, 27.0
+DUCT_Z0, DUCT_Z1 = 44.0, 110.0
+CONE_Z0, CONE_Z1 = 37.0, 44.0   # short and steep, so the cells can sit beside it
 # TWO 18650s, one either side of the duct. 65mm is the real cell length.
-BAT_D, BAT_Z0, BAT_H, BAT_X = 18.5, 28.0, 65.0, 18.2
+BAT_D, BAT_Z0, BAT_H, BAT_X = 18.5, 44.5, 65.0, 18.2
 
-Z0 = 98.0
+Z0 = 110.0
 BC_OD, BC_ID = 19.5, 15.0          # kept as the stack diameter: everything is this wide
 COIL_BORE, COIL_WIRE, COIL_TURNS = 20.0, 2.4, 6
 COIL_Z = Z0 + 2.0
@@ -103,7 +111,7 @@ knurl = None
 for i in range(48):
     a = i * (360 / 48)
     cut = (
-        cq.Workplane("XY").workplane(offset=54).rect(1.1, 1.1).extrude(16)
+        cq.Workplane("XY").workplane(offset=64).rect(1.1, 1.1).extrude(16)
         .translate((BODY_D / 2, 0, 0)).rotate((0, 0, 0), (0, 0, 1), a)
     )
     knurl = cut if knurl is None else knurl.union(cut)
@@ -113,7 +121,7 @@ body = body.cut(knurl)
 # USB-C port, one wall only
 _usb = (
     cq.Workplane("XY").box(9.2, 14.0, 3.4, centered=True)
-    .translate((0, -(BODY_D / 2 - 3.0), 26.0))
+    .translate((0, -(BODY_D / 2 - 3.0), 24.0))
 )
 _cut = body.cut(_usb)
 if fits_body(_cut):
@@ -126,41 +134,78 @@ parts["body"] = body
 # build it on axis then lay it on its side against the shell, which is far more
 # predictable than guessing a YZ workplane's local axes
 _btn = cq.Workplane("XY").circle(5.0).extrude(2.0)
-_btn = _btn.rotate((0, 0, 0), (0, 1, 0), 90).translate((BODY_D / 2 - 0.8, 0, 74.0))
+_btn = _btn.rotate((0, 0, 0), (0, 1, 0), 90).translate((BODY_D / 2 - 0.8, 0, 86.0))
 parts["button"] = _btn
 
-# ---------------------------------------------------------------- centrifugal impeller
-hub = cq.Workplane("XY").workplane(offset=FAN_Z + 1).circle(6.0).extrude(FAN_H - 3)
-backplate = cq.Workplane("XY").workplane(offset=FAN_Z).circle(FAN_D / 2).extrude(1.6)
-fan = backplate.union(hub)
+# ---------------------------------------------------------------- ducted turbo fan
+# spinner -> rotor -> stator vanes -> motor can -> tail cone, inside a tight shroud
+ROTOR_Z  = FAN_Z + SPINNER_H
+STATOR_Z = ROTOR_Z + ROTOR_H
 
-# backward-swept blades: a plate at radius, twisted about its own axis
-BLADE_N = 9
-for i in range(BLADE_N):
-    a = i * (360.0 / BLADE_N)
-    blade = (
-        cq.Workplane("XY").workplane(offset=FAN_Z + 1.6)
-        .rect(FAN_D / 2 - 7.0, 1.5).extrude(FAN_H - 4.5)
-        .translate((FAN_D / 4 + 1.0, 0, 0))
-        .rotate((FAN_D / 4 + 1.0, 0, 0), (FAN_D / 4 + 1.0, 0, 1), 38)   # the sweep
+shroud = (
+    cq.Workplane("XY").workplane(offset=FAN_Z).circle(FAN_OD / 2).extrude(FAN_H)
+    .faces(">Z").workplane().circle(FAN_BORE / 2).cutThruAll()
+)
+# bellmouth inlet, the rounded lip these things always have
+shroud = safe_fillet(shroud, "<Z", 1.6)
+
+# spinner nose cone at the inlet
+spinner = (
+    cq.Workplane("XY").workplane(offset=FAN_Z).circle(1.2)
+    .workplane(offset=SPINNER_H).circle(FAN_HUB_R).loft()
+)
+
+rotor_hub = cq.Workplane("XY").workplane(offset=ROTOR_Z).circle(FAN_HUB_R).extrude(ROTOR_H)
+rotor = spinner.union(rotor_hub)
+
+# blades, twisted: steep pitch at the hub, flatter at the tip, same as a real EDF
+SEGS = 3
+for i in range(ROTOR_N):
+    a = i * (360.0 / ROTOR_N)
+    for sdx in range(SEGS):
+        r0 = FAN_HUB_R + (FAN_TIP_R - FAN_HUB_R) * sdx / SEGS
+        r1 = FAN_HUB_R + (FAN_TIP_R - FAN_HUB_R) * (sdx + 1) / SEGS
+        rmid, span = (r0 + r1) / 2, (r1 - r0) + 0.25
+        pitch = 48 - 22 * (sdx / max(1, SEGS - 1))     # 48 deg at the root, 26 at the tip
+        seg = (
+            cq.Workplane("XY").workplane(offset=ROTOR_Z + ROTOR_H / 2)
+            .box(span, 1.15, ROTOR_H * 0.92, centered=True)
+            .translate((rmid, 0, 0))
+            .rotate((rmid, 0, 0), (rmid, 0, 1), 90 - pitch)
+            .rotate((0, 0, 0), (0, 0, 1), a)
+        )
+        rotor = rotor.union(seg)
+parts["fan"] = rotor
+
+# stator: straightener vanes carrying the motor can, then a tail cone
+motor = cq.Workplane("XY").workplane(offset=STATOR_Z).circle(MOTOR_D / 2).extrude(MOTOR_H)
+motor = safe_fillet(motor, ">Z", 2.0)
+tail = (
+    cq.Workplane("XY").workplane(offset=STATOR_Z + MOTOR_H).circle(MOTOR_D / 2)
+    .workplane(offset=TAIL_H).circle(1.0).loft()
+)
+stator = motor.union(tail)
+for i in range(STATOR_N):
+    a = i * (360.0 / STATOR_N)
+    vane = (
+        cq.Workplane("XY").workplane(offset=STATOR_Z)
+        .box(FAN_BORE / 2 - MOTOR_D / 2 + 1.0, 1.3, STATOR_H, centered=True)
+        .translate(((FAN_BORE / 2 + MOTOR_D / 2) / 2, 0, STATOR_H / 2))
+        .rotate(((FAN_BORE / 2 + MOTOR_D / 2) / 2, 0, 0),
+                ((FAN_BORE / 2 + MOTOR_D / 2) / 2, 0, 1), 14)   # slight counter-swirl
         .rotate((0, 0, 0), (0, 0, 1), a)
     )
-    fan = fan.union(blade)
-
-# shroud with the inlet eye in the middle
-shroud = (
-    cq.Workplane("XY").workplane(offset=FAN_Z + FAN_H - 1.6).circle(FAN_D / 2).extrude(1.6)
-    .faces(">Z").workplane().circle(8.5).cutThruAll()
-)
-parts["fan"] = fan.union(shroud)
+    stator = stator.union(vane)
+parts["stator"] = stator
+parts["fanshroud"] = shroud
 
 # ---------------------------------------------------------------- straight wide duct
 cone = (
-    cq.Workplane("XY").workplane(offset=CONE_Z0).circle(FAN_D / 2 - 1.5)
+    cq.Workplane("XY").workplane(offset=CONE_Z0).circle(FAN_BORE / 2)
     .workplane(offset=CONE_Z1 - CONE_Z0).circle(DUCT_OD / 2).loft()
 )
 cone = cone.cut(
-    cq.Workplane("XY").workplane(offset=CONE_Z0).circle(FAN_D / 2 - 3.5)
+    cq.Workplane("XY").workplane(offset=CONE_Z0).circle(FAN_BORE / 2 - 1.6)
     .workplane(offset=CONE_Z1 - CONE_Z0).circle(DUCT_ID / 2).loft()
 )
 duct = (
@@ -310,7 +355,7 @@ for name, wp in parts.items():
     print(f"wrote {name}.stl {os.path.getsize(path)}")
 
 print("\nkey heights (CAD Z):")
-print(f"  blower        {FAN_Z:.0f} -> {FAN_Z + FAN_H:.0f}   centrifugal, on axis")
+print(f"  turbo fan     {FAN_Z:.0f} -> {FAN_Z + FAN_H:.0f}   EDF style, {FAN_OD}mm shroud, {ROTOR_N} blades / {STATOR_N} vanes")
 print(f"  2x 18650      {BAT_Z0:.0f} -> {BAT_Z0 + BAT_H:.0f}   centres at x = +/-{BAT_X}, body OD {BODY_D:.0f}")
 print(f"  straight duct {DUCT_Z0:.0f} -> {DUCT_Z1:.0f}   bore {DUCT_ID:.0f}mm")
 print(f"  coil          {COIL_Z:.1f} -> {COIL_Z + COIL_TURNS * COIL_PITCH:.1f}   {COIL_TURNS} turns on a {COIL_BORE:.0f}mm bore")

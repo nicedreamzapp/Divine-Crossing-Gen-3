@@ -88,8 +88,9 @@
       <div class="nm">Air in at the base</div>
       <div class="de">Slots around the bottom of the body</div></div></div>
     <div class="step"><div class="num">2</div><div>
-      <div class="nm">Blower pushes it</div>
-      <div class="de">The Fogger fan, used as a pressure source instead of you pulling</div></div></div>
+      <div class="nm">Turbo fan pushes it</div>
+      <div class="de">A ducted fan like the little handheld jet blowers: small rotor, very high
+        rpm, 11 twisted blades and 7 stator vanes behind it to straighten the swirl</div></div></div>
     <div class="step"><div class="num">3</div><div>
       <div class="nm">Through the rubies <b>first</b></div>
       <div class="de">The rubies sit in a ceramic cup with air holes in its floor, down inside
@@ -115,7 +116,7 @@
 
     <h2>Why the duct is fat and straight</h2>
     <div class="note">
-      The blower sits <b>on the axis</b>, directly under the chamber, and blows straight up a
+      The fan sits <b>on the axis</b>, directly under the chamber, and blows straight up a
       <b>15mm bore</b> with no bends. A fan makes very little pressure, so every elbow and every
       narrow section is something it cannot afford. <b>Two 18650 cells</b> sit either side of the duct, never in the stream. Fitting both beside a 15mm bore is what sets the body at <b>62mm</b>.
     </div>
@@ -137,7 +138,7 @@
     <div class="note q">
       <b>1. Back pressure.</b> Even with a straight fat duct, the fan still has to cross the ball
       bed, then packed flower, then whatever glass is on top. An axial fan stalls against that.
-      This shows a centrifugal blower and a 10mm bed rather than a deep 300 ball pack. The honest
+      A small high-rpm ducted fan is the right answer here precisely because it makes real pressure, not just flow. Paired with a shallow bed rather than a deep 300 ball pack. The honest
       answer is you measure it: pack a bowl, put your glass on, and see if it still moves air.
     </div>
     <div class="note q">
@@ -167,7 +168,9 @@ import {STLLoader} from 'three/addons/STLLoader.js';
 // colour, opacity, and whether the cutaway clips it
 const PARTS = [
   {f:'body.stl',        c:0x5f7a52, op:0.20, clip:true},
-  {f:'fan.stl',         c:0x6f8aa6, op:1.00, clip:true},
+  {f:'fanshroud.stl',   c:0x66798c, op:0.55, clip:true},
+  {f:'fan.stl',         c:0x9fb6cc, op:1.00, clip:true},   // rotor, 11 twisted blades
+  {f:'stator.stl',      c:0x5d6e80, op:1.00, clip:true},   // vanes + motor can
   {f:'duct.stl',        c:0x7f9bb5, op:0.45, clip:true},
   {f:'battery.stl',     c:0x22a35c, op:1.00, clip:true},   // VTC6 green, easy to pick out
   {f:'ceramiccup.stl',  c:0xf2ece2, op:1.00, clip:true},   // ceramic, the rubies sit in it
@@ -184,15 +187,15 @@ const PARTS = [
 // anchors are in the CAD's own Z-up coordinates, parented to the same group as the parts.
 // side + slot pin each label to a column so they can never pile on top of each other.
 const LABELS = [
-  {t:'6  14mm male top',          p:[6, 0, 146],   k:'air',  side:'R', slot:0},
-  {t:'5  ground herb, last',      p:[5, 0, 126],   k:'herb', side:'R', slot:1},
-  {t:'4  screen holds the rubies', p:[7, 0, 119],   k:'',     side:'R', slot:2},
-  {t:'2x 18650, beside the duct', p:[18, 0, 70],   k:'',     side:'R', slot:3},
-  {t:'HEAT  20mm coil on the cup', p:[-11, 0, 112], k:'hot',  side:'L', slot:0},
-  {t:'3  rubies in a ceramic cup', p:[-5, 0, 105],  k:'hot',  side:'L', slot:1},
-  {t:'straight 15mm duct',        p:[-8, 0, 60],   k:'air',  side:'L', slot:2},
-  {t:'2  blower, on axis',        p:[0, 0, 10],    k:'air',  side:'L', slot:3},
-  {t:'1  air in',                 p:[29, 0, 8],    k:'air',  side:'L', slot:4},
+  {t:'6  14mm male top',          p:[6, 0, 158],   k:'air',  side:'R', slot:0},
+  {t:'5  ground herb, last',      p:[5, 0, 138],   k:'herb', side:'R', slot:1},
+  {t:'4  screen holds the rubies',p:[7, 0, 131],   k:'',     side:'R', slot:2},
+  {t:'2x 18650, beside the duct', p:[18, 0, 77],   k:'',     side:'R', slot:3},
+  {t:'HEAT  20mm coil on the cup',p:[-11, 0, 124], k:'hot',  side:'L', slot:0},
+  {t:'3  rubies in a ceramic cup',p:[-5, 0, 117],  k:'hot',  side:'L', slot:1},
+  {t:'straight 15mm duct',        p:[-8, 0, 75],   k:'air',  side:'L', slot:2},
+  {t:'2  turbo fan, 11 blades',   p:[0, 0, 20],    k:'air',  side:'L', slot:3},
+  {t:'1  air in',                 p:[29, 0, 9],    k:'air',  side:'L', slot:4},
 ];
 
 const view = document.getElementById('view');
@@ -244,15 +247,16 @@ PARTS.forEach((p, i) => {
 // ---- airflow: a tube plus beads that travel it, so the direction is obvious
 // dead straight up the middle. the only bend is air turning in at the intake slots.
 const AIR = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(29, 0, 8), new THREE.Vector3(14, 0, 9), new THREE.Vector3(0, 0, 11),
-  new THREE.Vector3(0, 0, 27), new THREE.Vector3(0, 0, 98),   // straight 15mm duct
-  new THREE.Vector3(0, 0, 110),                               // through the hot balls
-  new THREE.Vector3(0, 0, 118),                               // screen
-  new THREE.Vector3(0, 0, 127),                               // through the herb
-  new THREE.Vector3(0, 0, 160),                               // out the 14mm male top
+  new THREE.Vector3(29, 0, 9), new THREE.Vector3(14, 0, 10), new THREE.Vector3(0, 0, 12),
+  new THREE.Vector3(0, 0, 37),                                // through the turbo fan
+  new THREE.Vector3(0, 0, 44), new THREE.Vector3(0, 0, 110),  // straight 15mm duct
+  new THREE.Vector3(0, 0, 122),                               // through the hot rubies
+  new THREE.Vector3(0, 0, 131),                               // screen
+  new THREE.Vector3(0, 0, 140),                               // through the herb
+  new THREE.Vector3(0, 0, 172),                               // out the 14mm male top
 ]);
 const AIR_R = 3.2;
-const AIR_HOT_FROM = 0.68;   // past the ball bed the beads turn hot
+const AIR_HOT_FROM = 0.73;   // past the ball bed the beads turn hot
 const airGroup = new THREE.Group(); stack.add(airGroup);
 airGroup.add(new THREE.Mesh(
   new THREE.TubeGeometry(AIR, 180, AIR_R, 18, false),
@@ -333,7 +337,7 @@ function ready(){
   rend.localClippingEnabled = true;
   stack.updateMatrixWorld(true);
   resize();
-  fitRegion(18, 164);
+  fitRegion(20, 178);
 }
 
 let spin = false, exploded = false, section = true, airOn = true, lblOn = true;
@@ -343,7 +347,7 @@ $('bSpin').onclick = () => { spin = !spin; $('bSpin').classList.toggle('on', spi
 let whole = false;
 $('bWhole').onclick = () => {
   whole = !whole; $('bWhole').classList.toggle('on', whole);
-  whole ? fitView() : fitRegion(18, 164);
+  whole ? fitView() : fitRegion(20, 178);
 };
 $('bAir').onclick  = () => { airOn = !airOn; airGroup.visible = airOn; $('bAir').classList.toggle('on', airOn); };
 $('bLbl').onclick  = () => { lblOn = !lblOn; labelLayer.style.display = lblOn ? '' : 'none'; $('bLbl').classList.toggle('on', lblOn); };
@@ -385,7 +389,7 @@ let t = 0;
     b.material.emissive.setHex(hot ? 0x8c2c0c : 0x1f7a52);
     b.scale.setScalar(0.85 + 0.3 * Math.sin(u * Math.PI));
   });
-  hotGlow.position.copy(new THREE.Vector3(0, 0, 106).applyMatrix4(stack.matrixWorld));
+  hotGlow.position.copy(new THREE.Vector3(0, 0, 118).applyMatrix4(stack.matrixWorld));
   hotGlow.intensity = 1.0 + 0.25 * Math.sin(t * 9);
 
   ctr.update();
