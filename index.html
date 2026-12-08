@@ -187,12 +187,12 @@ const PARTS = [
 // anchors are in the CAD's own Z-up coordinates, parented to the same group as the parts.
 // side + slot pin each label to a column so they can never pile on top of each other.
 const LABELS = [
-  {t:'6  14mm male top',          p:[6, 0, 158],   k:'air',  side:'R', slot:0},
-  {t:'5  ground herb, last',      p:[5, 0, 138],   k:'herb', side:'R', slot:1},
-  {t:'4  screen holds the rubies',p:[7, 0, 131],   k:'',     side:'R', slot:2},
+  {t:'6  14mm male top',          p:[6, 0, 149],   k:'air',  side:'R', slot:0},
+  {t:'5  ground herb, last',      p:[5, 0, 129],   k:'herb', side:'R', slot:1},
+  {t:'4  screen holds the rubies',p:[7, 0, 122.5],   k:'',     side:'R', slot:2},
   {t:'2x 18650, beside the duct', p:[18, 0, 77],   k:'',     side:'R', slot:3},
-  {t:'HEAT  20mm coil on the cup',p:[-11, 0, 124], k:'hot',  side:'L', slot:0},
-  {t:'3  rubies in a ceramic cup',p:[-5, 0, 117],  k:'hot',  side:'L', slot:1},
+  {t:'HEAT  20mm coil on the cup',p:[-11, 0, 118], k:'hot',  side:'L', slot:0},
+  {t:'3  rubies in a ceramic cup',p:[-5, 0, 114],  k:'hot',  side:'L', slot:1},
   {t:'straight 15mm duct',        p:[-8, 0, 75],   k:'air',  side:'L', slot:2},
   {t:'2  turbo fan, 11 blades',   p:[0, 0, 20],    k:'air',  side:'L', slot:3},
   {t:'1  air in',                 p:[29, 0, 9],    k:'air',  side:'L', slot:4},
@@ -250,10 +250,10 @@ const AIR = new THREE.CatmullRomCurve3([
   new THREE.Vector3(29, 0, 9), new THREE.Vector3(14, 0, 10), new THREE.Vector3(0, 0, 12),
   new THREE.Vector3(0, 0, 37),                                // through the turbo fan
   new THREE.Vector3(0, 0, 44), new THREE.Vector3(0, 0, 110),  // straight 15mm duct
-  new THREE.Vector3(0, 0, 122),                               // through the hot rubies
-  new THREE.Vector3(0, 0, 131),                               // screen
-  new THREE.Vector3(0, 0, 140),                               // through the herb
-  new THREE.Vector3(0, 0, 172),                               // out the 14mm male top
+  new THREE.Vector3(0, 0, 117),                               // through the hot rubies
+  new THREE.Vector3(0, 0, 122.5),                               // screen
+  new THREE.Vector3(0, 0, 129),                               // through the herb
+  new THREE.Vector3(0, 0, 163),                               // out the 14mm male top
 ]);
 const AIR_R = 3.2;
 const AIR_HOT_FROM = 0.73;   // past the ball bed the beads turn hot
@@ -395,7 +395,7 @@ let t = 0;
     b.material.emissive.setHex(hot ? 0x8c2c0c : 0x1f7a52);
     b.scale.setScalar(0.85 + 0.3 * Math.sin(u * Math.PI));
   });
-  hotGlow.position.copy(new THREE.Vector3(0, 0, 118).applyMatrix4(stack.matrixWorld));
+  hotGlow.position.copy(new THREE.Vector3(0, 0, 116).applyMatrix4(stack.matrixWorld));
   hotGlow.intensity = 1.0 + 0.25 * Math.sin(t * 9);
 
   ctr.update();

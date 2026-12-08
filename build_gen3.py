@@ -45,16 +45,23 @@ BAT_D, BAT_Z0, BAT_H, BAT_X = 18.5, 44.5, 65.0, 18.2
 
 Z0 = 110.0
 BC_OD, BC_ID = 19.5, 15.0          # kept as the stack diameter: everything is this wide
-COIL_BORE, COIL_WIRE, COIL_TURNS = 20.0, 2.4, 6
-COIL_Z = Z0 + 2.0
-COIL_PITCH = 2.7
-
 # ceramic cup, drops into the metal chamber. the rubies sit in THIS.
-CUP_OD, CUP_ID, CUP_H, CUP_FLOOR = 19.5, 15.0, 20.0, 2.0
+# v5 (Matt, 12/8): the cup was twice as deep as the rubies, so it read half empty.
+# same rubies, and the cup rim now comes down to the top of the ruby bed.
+CUP_OD, CUP_ID, CUP_FLOOR = 19.5, 15.0, 2.0
 CUP_Z = Z0
 
 BALL_D = 2.0
-BED_Z0, BED_H = Z0 + CUP_FLOOR + 0.2, 9.5
+BALL_LAYERS = 5                     # fixed, so the ruby count never changes with the cup
+BALL_STEP = BALL_D * 0.86
+BED_Z0 = Z0 + CUP_FLOOR + 0.2
+BED_H = (BALL_LAYERS - 1) * BALL_STEP + BALL_D     # top of the top layer of rubies
+CUP_H = round(CUP_FLOOR + 0.2 + BED_H + 0.1, 1)      # rim right at the rubies
+
+# the coil only wraps the ruby bed, never up beside the herb bowl
+COIL_BORE, COIL_WIRE, COIL_TURNS = 20.0, 2.4, 3
+COIL_PITCH = 2.9
+COIL_Z = BED_Z0
 SCREEN_Z, SCREEN_T = CUP_Z + CUP_H, 2.6        # thicker, so the mesh actually reads
 HB_OD, HB_ID, HB_H = 19.5, 14.5, 9.5       # same diameter as the cup, never wider
 HB_Z = SCREEN_Z + SCREEN_T
@@ -265,7 +272,7 @@ _ball_solids = []
 layer, z = 0, BED_Z0 + BALL_D / 2
 import random as _rnd
 _rnd.seed(7)
-while z < BED_Z0 + BED_H:
+for _ in range(BALL_LAYERS):
     for ring_r, cnt in ((6.0, 12), (3.8, 8), (1.7, 4), (0.0, 1)):
         for i in range(cnt):
             a = math.radians(i * (360.0 / cnt) + layer * 17)
@@ -274,7 +281,7 @@ while z < BED_Z0 + BED_H:
                 cq.Solid.makeSphere(BALL_D / 2, cq.Vector(x, y, z), angleDegrees1=-90)
             )
     layer += 1
-    z += BALL_D * 0.86
+    z += BALL_STEP
 parts["balls"] = cq.Workplane("XY").newObject([cq.Compound.makeCompound(_ball_solids)])
 
 # ---------------------------------------------------------------- screen, real mesh
@@ -360,7 +367,7 @@ print(f"  2x 18650      {BAT_Z0:.0f} -> {BAT_Z0 + BAT_H:.0f}   centres at x = +/
 print(f"  straight duct {DUCT_Z0:.0f} -> {DUCT_Z1:.0f}   bore {DUCT_ID:.0f}mm")
 print(f"  coil          {COIL_Z:.1f} -> {COIL_Z + COIL_TURNS * COIL_PITCH:.1f}   {COIL_TURNS} turns on a {COIL_BORE:.0f}mm bore")
 print(f"  ceramic cup   {CUP_Z:.1f} -> {CUP_Z + CUP_H:.1f}   OD {CUP_OD}  = the heater, nothing wider")
-print(f"  ruby bed      {BED_Z0:.1f} -> {BED_Z0 + BED_H:.1f}")
+print(f"  ruby bed      {BED_Z0:.1f} -> {BED_Z0 + BED_H:.1f}   {len(_ball_solids)} rubies")
 print(f"  herb          {HB_Z + 2.2:.1f} -> {HB_Z + 2.2 + HERB_H:.1f}")
 print(f"  14mm male     {J_Z:.1f} -> {J_Z + J_H:.1f}   taper {J_BASE_D} to {J_TIP_D}")
 print("  no water piece. dry device, their glass goes on top.")
