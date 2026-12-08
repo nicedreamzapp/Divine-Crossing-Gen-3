@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DC Gen 3 concept — heat, air and where the herb sits</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121a23; --line:#1e2b38;
+    --ink:#e8eef5; --dim:#93a4b8; --hot:#ff7a45; --air:#56e39f; --herb:#7fae4a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #wrap{display:flex;height:100%}
+  #view{flex:1;position:relative;min-width:0;overflow:hidden}
+  canvas{display:block}
+  #side{width:380px;border-left:1px solid var(--line);background:var(--panel);
+    overflow-y:auto;padding:22px 22px 60px}
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--dim);font-size:13px;margin:0 0 18px}
+  h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+    margin:22px 0 10px;font-weight:600}
+  .step{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .num{width:21px;height:21px;border-radius:50%;background:#1d2a38;color:#9fc5e8;
+    font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
+  .nm{font-weight:600;font-size:13.5px}
+  .de{color:var(--dim);font-size:12.5px}
+  .note{background:#17222e;border:1px solid var(--line);border-left:3px solid #f0b65e;
+    border-radius:6px;padding:12px 13px;font-size:13px;color:#cfdbe8;margin:10px 0}
+  .note b{color:#f0b65e}
+  .note.q{border-left-color:#ff7a45}
+  .note.q b{color:#ff7a45}
+  button{background:#1b2634;color:var(--ink);border:1px solid var(--line);border-radius:7px;
+    padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+  button:hover{background:#223044}
+  button.on{background:#2b4a6b;border-color:#3d6a99}
+  #tools{position:absolute;left:14px;top:14px;display:flex;gap:7px;flex-wrap:wrap;z-index:6}
+  #cap{position:absolute;left:14px;bottom:12px;color:var(--dim);font-size:12px;z-index:6}
+  #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;z-index:7}
+  #labels{position:absolute;inset:0;pointer-events:none;z-index:5}
+  /* an SVG with no explicit size defaults to 300x150 and silently clips the leaders */
+  #leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+  .lbl{position:absolute;white-space:nowrap;
+    font-size:11.5px;font-weight:600;letter-spacing:.01em;
+    background:rgba(11,15,20,.92);border:1px solid var(--line);border-radius:5px;
+    padding:3px 7px;color:var(--ink)}
+  .lbl.L{transform:translateY(-50%)}
+  .lbl.R{transform:translate(-100%,-50%)}
+  .lbl.hot{border-color:#7a3a22;color:#ffb089}
+  .lbl.air{border-color:#1f5c42;color:#8ff0c4}
+  .lbl.herb{border-color:#4b6630;color:#c3e39a}
+  @media (max-width:880px){
+    html,body{height:auto}
+    #wrap{flex-direction:column;height:auto;min-height:100%}
+    #view{flex:0 0 auto;height:66vh;min-height:380px;width:100%}
+    #side{width:auto;height:auto;overflow:visible;border-left:0;border-top:1px solid var(--line)}
+    #tools{gap:5px;right:14px}
+    #tools button{padding:6px 8px;font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="view">
+    <div id="tools">
+      <button id="bSec" class="on">Cutaway</button>
+      <button id="bAir" class="on">Airflow</button>
+      <button id="bLbl" class="on">Labels</button>
+      <button id="bWhole">Whole device</button>
+      <button id="bExp">Explode</button>
+      <button id="bSpin">Spin</button>
+    </div>
+    <svg id="leaders"></svg>
+    <div id="labels"></div>
+    <div id="cap">Concept geometry, not a production drawing. Drag to rotate, pinch or scroll to zoom.</div>
+    <div id="load">building the view…</div>
+  </div>
+
+  <div id="side">
+    <h1>DC Gen 3 concept</h1>
+    <p class="sub">Where the heat comes from, where the air goes, and where the ground herb sits.</p>
+
+    <h2>Follow the air</h2>
+    <div class="step"><div class="num">1</div><div>
+      <div class="nm">Air in at the base</div>
+      <div class="de">Slots around the bottom of the body</div></div></div>
+    <div class="step"><div class="num">2</div><div>
+      <div class="nm">Blower pushes it</div>
+      <div class="de">The Fogger fan, used as a pressure source instead of you pulling</div></div></div>
+    <div class="step"><div class="num">3</div><div>
+      <div class="nm">Through the rubies <b>first</b></div>
+      <div class="de">The rubies sit in a ceramic cup with air holes in its floor, down inside
+        the coil bore. This is the heater. Air leaves here already hot</div></div></div>
+    <div class="step"><div class="num">4</div><div>
+      <div class="nm">Past the screen</div>
+      <div class="de">Keeps the balls down where the heat is</div></div></div>
+    <div class="step"><div class="num">5</div><div>
+      <div class="nm">Into the ground herb, last</div>
+      <div class="de">A small bed in its own bowl. Nothing heats this bowl. The herb only ever
+        sees hot air</div></div></div>
+    <div class="step"><div class="num">6</div><div>
+      <div class="nm">Out the 14mm male top</div>
+      <div class="de">Straight up and out. Concentrate can go on top of the herb and ride out
+        with it</div></div></div>
+
+    <h2>The device is dry</h2>
+    <div class="note">
+      <b>No water anywhere in or on it.</b> It ends in a <b>14mm male joint</b> and the customer's
+      own glass drops on top, the same as every other Divine Tribe setup with a 14mm top. What you
+      see in the view is the whole device, nothing hidden.
+    </div>
+
+    <h2>Why the duct is fat and straight</h2>
+    <div class="note">
+      The blower sits <b>on the axis</b>, directly under the chamber, and blows straight up a
+      <b>15mm bore</b> with no bends. A fan makes very little pressure, so every elbow and every
+      narrow section is something it cannot afford. <b>Two 18650 cells</b> sit either side of the duct, never in the stream. Fitting both beside a 15mm bore is what sets the body at <b>62mm</b>.
+    </div>
+
+    <h2>Where the heat comes from</h2>
+    <div class="note">
+      One source, the <b>20mm round eNail coil</b>, wound straight onto the <b>ceramic cup</b>.
+      The cup is <b>19.5mm</b> so it slips inside the coil's 20mm bore, and nothing in the stack is
+      wider than it. The coil heats <b>the rubies, not the herb</b>. True convection: the rubies are
+      the thermal mass, the air picks the heat up crossing them, and the herb sits in its own
+      unheated bowl above, cooked only by the air arriving hot.
+    </div>
+    <div class="note">
+      <b>Why this way round.</b> If the air hit the herb first it would just be conduction off a
+      hot floor, and the balls downstream would do nothing. Heater first, herb last.
+    </div>
+
+    <h2>The two things to prove on a bench</h2>
+    <div class="note q">
+      <b>1. Back pressure.</b> Even with a straight fat duct, the fan still has to cross the ball
+      bed, then packed flower, then whatever glass is on top. An axial fan stalls against that.
+      This shows a centrifugal blower and a 10mm bed rather than a deep 300 ball pack. The honest
+      answer is you measure it: pack a bowl, put your glass on, and see if it still moves air.
+    </div>
+    <div class="note q">
+      <b>2. Heat budget.</b> A Crown style ball bed wants 500 to 550&deg;F with about a five minute
+      soak. That is a lot of thermal mass for one 18650, so this may want to run off the Pico Plus
+      rather than an internal cell.
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('error', e => {
+  const l = document.getElementById('load');
+  if (l) l.innerHTML = '<div style="max-width:460px;text-align:center;color:#f0b65e">' +
+    '3D failed to start.<br><span style="color:#93a4b8;font-size:12px">' +
+    String(e.message || e.error || '').slice(0, 200) + '</span></div>';
+});
+</script>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
+import {STLLoader} from 'three/addons/STLLoader.js';
+
+// colour, opacity, and whether the cutaway clips it
+const PARTS = [
+  {f:'body.stl',        c:0x5f7a52, op:0.20, clip:true},
+  {f:'fan.stl',         c:0x6f8aa6, op:1.00, clip:true},
+  {f:'duct.stl',        c:0x7f9bb5, op:0.45, clip:true},
+  {f:'battery.stl',     c:0x22a35c, op:1.00, clip:true},   // VTC6 green, easy to pick out
+  {f:'ceramiccup.stl',  c:0xf2ece2, op:1.00, clip:true},   // ceramic, the rubies sit in it
+  {f:'heatshell.stl',   c:0xff7a45, op:0.60, clip:true, hot:true},
+  {f:'coil.stl',        c:0xe4873f, op:0.95, clip:true, hot:true},
+  {f:'balls.stl',       c:0xff5a3c, op:1.00, clip:false, hot:true},  // the heater
+  {f:'screen.stl',      c:0x7d8d9b, op:1.00, clip:true},
+  {f:'herbbowl.stl',    c:0xb9c7d4, op:1.00, clip:true},
+  {f:'herb.stl',        c:0x6d9e3f, op:1.00, clip:true},
+  {f:'top.stl',         c:0xc7d3de, op:1.00, clip:true},
+  {f:'button.stl',      c:0x2a3340, op:1.00, clip:true},
+];
+
+// anchors are in the CAD's own Z-up coordinates, parented to the same group as the parts.
+// side + slot pin each label to a column so they can never pile on top of each other.
+const LABELS = [
+  {t:'6  14mm male top',          p:[6, 0, 146],   k:'air',  side:'R', slot:0},
+  {t:'5  ground herb, last',      p:[5, 0, 126],   k:'herb', side:'R', slot:1},
+  {t:'4  screen holds the rubies', p:[7, 0, 119],   k:'',     side:'R', slot:2},
+  {t:'2x 18650, beside the duct', p:[18, 0, 70],   k:'',     side:'R', slot:3},
+  {t:'HEAT  20mm coil on the cup', p:[-11, 0, 112], k:'hot',  side:'L', slot:0},
+  {t:'3  rubies in a ceramic cup', p:[-5, 0, 105],  k:'hot',  side:'L', slot:1},
+  {t:'straight 15mm duct',        p:[-8, 0, 60],   k:'air',  side:'L', slot:2},
+  {t:'2  blower, on axis',        p:[0, 0, 10],    k:'air',  side:'L', slot:3},
+  {t:'1  air in',                 p:[29, 0, 8],    k:'air',  side:'L', slot:4},
+];
+
+const view = document.getElementById('view');
+const labelLayer = document.getElementById('labels');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f14);
+
+const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 5000);
+const rend = new THREE.WebGLRenderer({antialias:true});
+rend.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.appendChild(rend.domElement);
+
+const ctr = new OrbitControls(cam, rend.domElement);
+ctr.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xbcd4ea, 0x0b0f14, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 1.45); key.position.set(130, 200, 160); scene.add(key);
+const rim = new THREE.DirectionalLight(0x86b6ff, 0.6);  rim.position.set(-160, 80, -130); scene.add(rim);
+const hotGlow = new THREE.PointLight(0xff7a45, 1.2, 160); scene.add(hotGlow);
+
+const root  = new THREE.Group(); scene.add(root);
+const stack = new THREE.Group(); stack.rotation.x = -Math.PI/2; root.add(stack); // CAD is Z-up
+const grid = new THREE.GridHelper(300, 30, 0x1e2b38, 0x14202b);
+grid.material.transparent = true; grid.material.opacity = 0.45; scene.add(grid);
+
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+const meshes = [];
+const loader = new STLLoader();
+let pending = PARTS.length;
+
+PARTS.forEach((p, i) => {
+  loader.load(p.f, geo => {
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({
+      color:p.c,
+      emissive: p.hot ? 0x5e1d08 : 0x000000,
+      metalness: p.op < 1 ? 0.08 : 0.55,
+      roughness: p.op < 1 ? 0.55 : 0.34,
+      transparent: p.op < 1, opacity: p.op, side: THREE.DoubleSide,
+      clippingPlanes: p.clip ? [clipPlane] : [],
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.userData = {p, idx:i, mat};
+    stack.add(m); meshes.push(m);
+    if (--pending === 0) ready();
+  }, undefined, () => { if (--pending === 0) ready(); });
+});
+
+// ---- airflow: a tube plus beads that travel it, so the direction is obvious
+// dead straight up the middle. the only bend is air turning in at the intake slots.
+const AIR = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(29, 0, 8), new THREE.Vector3(14, 0, 9), new THREE.Vector3(0, 0, 11),
+  new THREE.Vector3(0, 0, 27), new THREE.Vector3(0, 0, 98),   // straight 15mm duct
+  new THREE.Vector3(0, 0, 110),                               // through the hot balls
+  new THREE.Vector3(0, 0, 118),                               // screen
+  new THREE.Vector3(0, 0, 127),                               // through the herb
+  new THREE.Vector3(0, 0, 160),                               // out the 14mm male top
+]);
+const AIR_R = 3.2;
+const AIR_HOT_FROM = 0.68;   // past the ball bed the beads turn hot
+const airGroup = new THREE.Group(); stack.add(airGroup);
+airGroup.add(new THREE.Mesh(
+  new THREE.TubeGeometry(AIR, 180, AIR_R, 18, false),
+  new THREE.MeshStandardMaterial({color:0x56e39f, emissive:0x125a3c,
+    transparent:true, opacity:0.13, depthWrite:false})
+));
+const beads = [];
+for (let i = 0; i < 14; i++){
+  const b = new THREE.Mesh(
+    new THREE.SphereGeometry(1.9, 14, 14),
+    new THREE.MeshStandardMaterial({color:0x8ff0c4, emissive:0x1f7a52})
+  );
+  b.userData.t = i / 14; airGroup.add(b); beads.push(b);
+}
+
+// ---- labels, each pinned to a column slot with a leader line to the real point
+const leaders = document.getElementById('leaders');
+const NS = 'http://www.w3.org/2000/svg';
+const anchors = LABELS.map(L => {
+  const o = new THREE.Object3D();
+  o.position.set(L.p[0], L.p[1], L.p[2]);
+  stack.add(o);
+  const el = document.createElement('div');
+  el.className = 'lbl ' + L.side + (L.k ? ' ' + L.k : '');
+  el.textContent = L.t;
+  labelLayer.appendChild(el);
+  const line = document.createElementNS(NS, 'polyline');
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke', L.k === 'hot' ? '#ff7a45' : L.k === 'herb' ? '#9ecb62' : L.k === 'air' ? '#56e39f' : '#6d8296');
+  line.setAttribute('stroke-width', '1.2');
+  line.setAttribute('opacity', '0.8');
+  const dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('r', '2.6');
+  dot.setAttribute('fill', L.k === 'hot' ? '#ff7a45' : L.k === 'herb' ? '#9ecb62' : L.k === 'air' ? '#56e39f' : '#9fb4c7');
+  leaders.appendChild(line); leaders.appendChild(dot);
+  return {o, el, line, dot, L};
+});
+
+function fitView(){
+  const box = new THREE.Box3().setFromObject(stack);
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3());
+  const r = box.getSize(new THREE.Vector3()).length() / 2;
+  const vF = cam.fov * Math.PI/180;
+  const hF = 2 * Math.atan(Math.tan(vF/2) * cam.aspect);
+  const dist = (r / Math.sin(Math.min(vF, hF)/2)) * 1.08;
+  const dir = cam.position.clone().sub(ctr.target);
+  const d = dir.lengthSq() ? dir.normalize() : new THREE.Vector3(0.1, 0.25, 1).normalize();
+  ctr.target.copy(c);
+  cam.position.copy(c.clone().add(d.multiplyScalar(dist)));
+  cam.near = Math.max(0.1, dist/200); cam.far = dist*12;
+  cam.updateProjectionMatrix();
+}
+
+function resize(){
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  cam.aspect = w/h; cam.updateProjectionMatrix(); rend.setSize(w, h);
+}
+
+// frame a band of the CAD's Z axis, so we can open on the chamber rather than the whole stick
+function fitRegion(zmin, zmax, pad){
+  const cMid = new THREE.Vector3(0, 0, (zmin + zmax) / 2).applyMatrix4(stack.matrixWorld);
+  const r = (zmax - zmin) / 2 * (pad || 1.25);
+  const vF = cam.fov * Math.PI/180;
+  const hF = 2 * Math.atan(Math.tan(vF/2) * cam.aspect);
+  const dist = r / Math.sin(Math.min(vF, hF)/2);
+  const dir = new THREE.Vector3(0.28, 0.30, 1).normalize();
+  ctr.target.copy(cMid);
+  cam.position.copy(cMid.clone().add(dir.multiplyScalar(dist)));
+  cam.near = Math.max(0.1, dist/200); cam.far = dist*14;
+  cam.updateProjectionMatrix();
+}
+
+function ready(){
+  const l = document.getElementById('load'); if (l) l.remove();
+  meshes.forEach(m => { m.userData.home = m.position.clone(); });
+  rend.localClippingEnabled = true;
+  stack.updateMatrixWorld(true);
+  resize();
+  fitRegion(18, 164);
+}
+
+let spin = false, exploded = false, section = true, airOn = true, lblOn = true;
+const $ = id => document.getElementById(id);
+
+$('bSpin').onclick = () => { spin = !spin; $('bSpin').classList.toggle('on', spin); };
+let whole = false;
+$('bWhole').onclick = () => {
+  whole = !whole; $('bWhole').classList.toggle('on', whole);
+  whole ? fitView() : fitRegion(18, 164);
+};
+$('bAir').onclick  = () => { airOn = !airOn; airGroup.visible = airOn; $('bAir').classList.toggle('on', airOn); };
+$('bLbl').onclick  = () => { lblOn = !lblOn; labelLayer.style.display = lblOn ? '' : 'none'; $('bLbl').classList.toggle('on', lblOn); };
+$('bSec').onclick  = () => {
+  section = !section; $('bSec').classList.toggle('on', section);
+  rend.localClippingEnabled = section;
+};
+$('bExp').onclick = () => {
+  exploded = !exploded; $('bExp').classList.toggle('on', exploded);
+  const mid = (meshes.length - 1) / 2;
+  meshes.forEach(m => {
+    const home = m.userData.home || new THREE.Vector3();
+    m.userData.goal = exploded
+      ? home.clone().add(new THREE.Vector3(0, 0, (m.userData.idx - mid) * 10))
+      : home.clone();
+  });
+  airGroup.visible = airOn && !exploded;
+  setTimeout(fitView, 700); setTimeout(fitView, 1500);
+};
+
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 250));
+if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+
+const v = new THREE.Vector3();
+let t = 0;
+(function loop(){
+  requestAnimationFrame(loop);
+  t += 0.0032;
+  if (spin) root.rotation.y += 0.004;
+  meshes.forEach(m => { if (m.userData.goal) m.position.lerp(m.userData.goal, 0.14); });
+
+  beads.forEach(b => {
+    const u = (t + b.userData.t) % 1;
+    b.position.copy(AIR.getPointAt(u));
+    // cold going in, hot once it has crossed the ball bed
+    const hot = u > AIR_HOT_FROM;
+    b.material.color.setHex(hot ? 0xff8a5c : 0x8ff0c4);
+    b.material.emissive.setHex(hot ? 0x8c2c0c : 0x1f7a52);
+    b.scale.setScalar(0.85 + 0.3 * Math.sin(u * Math.PI));
+  });
+  hotGlow.position.copy(new THREE.Vector3(0, 0, 106).applyMatrix4(stack.matrixWorld));
+  hotGlow.intensity = 1.0 + 0.25 * Math.sin(t * 9);
+
+  ctr.update();
+  rend.render(scene, cam);
+
+  if (lblOn){
+    const w = view.clientWidth, h = view.clientHeight;
+    const tools = document.getElementById('tools');
+    const top = tools.offsetTop + tools.offsetHeight + 14;   // never sit under the buttons
+    const gap = Math.min(34, Math.max(26, (h - top - 50) / 5));
+    anchors.forEach(a => {
+      a.o.getWorldPosition(v); v.project(cam);
+      const sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
+      // drop a label whose part has scrolled out of frame, the leader would point at nothing
+      const on = v.z < 1 && sx > -40 && sx < w + 40 && sy > -40 && sy < h + 40;
+      a.el.style.display = on ? '' : 'none';
+      a.line.style.display = a.dot.style.display = on ? '' : 'none';
+      if (!on) return;
+      const left = a.L.side === 'L';
+      const lx = left ? 10 : w - 10;              // column edge
+      const ly = top + a.L.slot * gap;
+      a.el.style.left = lx + 'px';
+      a.el.style.top  = ly + 'px';
+      // elbow: out of the label, across, then to the point
+      const bx = left ? lx + a.el.offsetWidth + 4 : lx - a.el.offsetWidth - 4;
+      const midx = (bx + sx) / 2;
+      a.line.setAttribute('points', `${bx},${ly} ${midx},${ly} ${sx},${sy}`);
+      a.dot.setAttribute('cx', sx); a.dot.setAttribute('cy', sy);
+    });
+  }
+})();
+</script>
+</body>
+</html>
