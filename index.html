@@ -187,8 +187,8 @@ const PARTS = [
 // anchors are in the CAD's own Z-up coordinates, parented to the same group as the parts.
 // side + slot pin each label to a column so they can never pile on top of each other.
 const LABELS = [
-  {t:'6  14mm male top',          p:[6, 0, 149],   k:'air',  side:'R', slot:0},
-  {t:'5  ground herb, last',      p:[5, 0, 129],   k:'herb', side:'R', slot:1},
+  {t:'6  14mm male top',          p:[6, 0, 157],   k:'air',  side:'R', slot:0},
+  {t:'5  ground herb, last',      p:[5, 0, 137.5],   k:'herb', side:'R', slot:1},
   {t:'4  screen holds the rubies',p:[7, 0, 122.5],   k:'',     side:'R', slot:2},
   {t:'2x 18650, beside the duct', p:[18, 0, 77],   k:'',     side:'R', slot:3},
   {t:'HEAT  20mm coil on the cup',p:[-11, 0, 118], k:'hot',  side:'L', slot:0},
@@ -252,8 +252,8 @@ const AIR = new THREE.CatmullRomCurve3([
   new THREE.Vector3(0, 0, 44), new THREE.Vector3(0, 0, 110),  // straight 15mm duct
   new THREE.Vector3(0, 0, 117),                               // through the hot rubies
   new THREE.Vector3(0, 0, 122.5),                               // screen
-  new THREE.Vector3(0, 0, 129),                               // through the herb
-  new THREE.Vector3(0, 0, 163),                               // out the 14mm male top
+  new THREE.Vector3(0, 0, 137.5),                               // through the herb
+  new THREE.Vector3(0, 0, 170),                               // out the 14mm male top
 ]);
 const AIR_R = 3.2;
 const AIR_HOT_FROM = 0.73;   // past the ball bed the beads turn hot

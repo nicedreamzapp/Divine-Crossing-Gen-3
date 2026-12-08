@@ -63,9 +63,14 @@ COIL_BORE, COIL_WIRE, COIL_TURNS = 20.0, 2.4, 3
 COIL_PITCH = 2.9
 COIL_Z = BED_Z0
 SCREEN_Z, SCREEN_T = CUP_Z + CUP_H, 2.6        # thicker, so the mesh actually reads
-HB_OD, HB_ID, HB_H = 19.5, 14.5, 9.5       # same diameter as the cup, never wider
+HB_OD, HB_ID = 19.5, 14.5                  # same diameter as the cup, never wider
+# v6 (Matt, 12/8): about 3x more open space between the top rubies and the bud,
+# and a shallower bud chamber so it doesn't have to be packed as tall.
+HB_GAP, HB_FLOOR, HB_CAV = 9.4, 2.0, 5.5    # open skirt, perforated floor, bud cavity
+HB_H = HB_GAP + HB_FLOOR + HB_CAV
 HB_Z = SCREEN_Z + SCREEN_T
-HERB_H = 6.5
+HB_FLOOR_TOP = HB_Z + HB_GAP + HB_FLOOR      # the bud starts here
+HERB_H = 4.5
 TOP_Z, TOP_H = HB_Z + HB_H, 6.0
 J_BASE_D, J_TIP_D, J_ID, J_H = 14.5, 13.6, 10.0, 22.0   # 14mm male, real taper
 J_Z = TOP_Z + TOP_H
@@ -306,11 +311,23 @@ parts["screen"] = screen
 # ---------------------------------------------------------------- herb bowl
 herbbowl = (
     cq.Workplane("XY").workplane(offset=HB_Z).circle(HB_OD / 2).extrude(HB_H)
-    .faces(">Z").workplane().circle(HB_ID / 2).cutBlind(-(HB_H - 2.0))
+    .faces(">Z").workplane().circle(HB_ID / 2).cutBlind(-HB_CAV)
 )
+# open skirt under the floor: the hot air gap between the rubies and the bud
 herbbowl = herbbowl.cut(
-    cq.Workplane("XY").workplane(offset=HB_Z).circle(CUP_ID / 2 - 1.2).extrude(2.0)
+    cq.Workplane("XY").workplane(offset=HB_Z).circle(HB_ID / 2).extrude(HB_GAP)
 )
+# perforated floor the bud sits on
+_fz = HB_Z + HB_GAP
+_fh = []
+for ix in range(-4, 5):
+    for iy in range(-4, 5):
+        x, y = ix * 2.2, iy * 2.2
+        if math.hypot(x, y) > HB_ID / 2 - 1.4:
+            continue
+        _fh.append(cq.Workplane("XY").workplane(offset=_fz).center(x, y)
+                   .rect(1.3, 1.3).extrude(HB_FLOOR).val())
+herbbowl = herbbowl.cut(cq.Workplane("XY").newObject([cq.Compound.makeCompound(_fh)]))
 # rim lip and a threaded collar at the base, so it looks like it screws on
 herbbowl = herbbowl.union(
     cq.Workplane("XY").workplane(offset=HB_Z + HB_H - 1.6).circle(HB_OD / 2).extrude(1.6)
@@ -330,7 +347,7 @@ for _ in range(240):
     a = _rnd.uniform(0, 6.2832)
     rr = _r_max * math.sqrt(_rnd.uniform(0, 1)) * 0.96
     x, y = rr * math.cos(a), rr * math.sin(a)
-    z = HB_Z + 2.0 + _rnd.uniform(0, HERB_H)
+    z = HB_FLOOR_TOP + 0.6 + _rnd.uniform(0, HERB_H - 1.6)
     sx, sy, sz = (_rnd.uniform(0.9, 2.1) for _ in range(3))
     c = (cq.Workplane("XY").box(sx, sy, sz, centered=True)
          .rotate((0, 0, 0), (0, 0, 1), _rnd.uniform(0, 90))
@@ -368,6 +385,6 @@ print(f"  straight duct {DUCT_Z0:.0f} -> {DUCT_Z1:.0f}   bore {DUCT_ID:.0f}mm")
 print(f"  coil          {COIL_Z:.1f} -> {COIL_Z + COIL_TURNS * COIL_PITCH:.1f}   {COIL_TURNS} turns on a {COIL_BORE:.0f}mm bore")
 print(f"  ceramic cup   {CUP_Z:.1f} -> {CUP_Z + CUP_H:.1f}   OD {CUP_OD}  = the heater, nothing wider")
 print(f"  ruby bed      {BED_Z0:.1f} -> {BED_Z0 + BED_H:.1f}   {len(_ball_solids)} rubies")
-print(f"  herb          {HB_Z + 2.2:.1f} -> {HB_Z + 2.2 + HERB_H:.1f}")
+print(f"  herb          {HB_FLOOR_TOP:.1f} -> {HB_FLOOR_TOP + HERB_H:.1f}   gap above rubies {HB_FLOOR_TOP - BED_Z0 - BED_H:.1f}mm")
 print(f"  14mm male     {J_Z:.1f} -> {J_Z + J_H:.1f}   taper {J_BASE_D} to {J_TIP_D}")
 print("  no water piece. dry device, their glass goes on top.")
