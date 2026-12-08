@@ -350,7 +350,13 @@ $('bWhole').onclick = () => {
   whole ? fitView() : fitRegion(20, 178);
 };
 $('bAir').onclick  = () => { airOn = !airOn; airGroup.visible = airOn; $('bAir').classList.toggle('on', airOn); };
-$('bLbl').onclick  = () => { lblOn = !lblOn; labelLayer.style.display = lblOn ? '' : 'none'; $('bLbl').classList.toggle('on', lblOn); };
+// the leader lines live in their own SVG layer, so hide that too or they hang in mid air
+$('bLbl').onclick  = () => {
+  lblOn = !lblOn;
+  labelLayer.style.display = lblOn ? '' : 'none';
+  leaders.style.display    = lblOn ? '' : 'none';
+  $('bLbl').classList.toggle('on', lblOn);
+};
 $('bSec').onclick  = () => {
   section = !section; $('bSec').classList.toggle('on', section);
   rend.localClippingEnabled = section;
